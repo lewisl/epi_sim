@@ -7,6 +7,14 @@
 - **2. `recovery_immunity` completeness enforcement (see 2026-11-14 entry below):** enforce in both `input_verify` and `load_infect_params` (`src/parameters.cpp`) that every variant's `immunity.recovery_immunity` has exact 1-to-1 keys with top-level `variants.json` variants (no silent `0.0` defaults or ignored unknown keys), plus tests in `test/test_parameters.cpp`.
 - **3. Low-priority cleanup — tautological unsigned check in `recoveffect` (`src/disease_modeling.cpp:171-173`):** `size_t days_post_recov = thisday - recovday; if (days_post_recov >= 0)` is always true (no live bug now that `rt_sim` uses `Counter<Rt>` so `thisday >= recovday` always holds); optionally simplify or guard with `if (thisday >= recovday)`.
 
+## 2026-11-28: `Histarray::show()` supports primitive `T`
+
+- `src/traits.h` `Histarray::show()`: `if constexpr (requires t.show())` maps elements through `show()` (`Variant`/`Vax`), else joins raw values (`int16_t` for `SickdayHist`). Removed `vector<string_view>` (would dangle for `Traitday::show()` returning `std::string`). Added `<span>`, `<ranges>`.
+- Fixes compile error in `pop_serialize.cpp:63` for `SickdayHist = Histarray<SickdayHistTag, int16_t>`. `RecovdayHist`/`TestdayHist` still long-form; can be converted the same way.
+- Verified: `xmake build test` clean; `traits` 368/368; `pop_serialize` 38/38.
+- Then switched `SickdayHist = Histarray<SickdayHistTag, Sickday>` (typed like `VariantHist`). Fixed call sites for explicit `Traitday` ctor/conversion: `disease_modeling.cpp` `set(Sickday{static_cast<int16_t>(today)})`; `pop_serialize.cpp` lambda takes `Sickday`, returns `.show()`; `test_support.h` `set(Sickday{n})`; `test_traits.cpp` generic `check_scalar_history_overflow` builds `decltype(history.arr)::value_type`, artifact uses `.latest().v`; `test_disease_modeling.cpp` `latest().v`.
+- Verified: default sweep 1906/1906. `runsim` not run.
+
 ## 2026-11-23: `load_ring_traits` loop cleanup
 
 - `src/parameters.cpp` `load_ring_traits`: replaced `for (i = 1; i <= nrings)` + `ring_arr[i - 1]` with `for (const auto& entry : ring_arr)`. Vectors now start with a zero sentinel at `[0]` and get one `push_back` per ring. The default name uses `Ring::names.size()` (the next 1-based id). Output is unchanged; the old code had no off-by-1 bug.

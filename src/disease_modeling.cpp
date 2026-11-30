@@ -44,7 +44,7 @@ void AgentView::make_sick(Variant var, Histories& histories,
   const bool history_overflow = history.count >= 16;
 
   history.set(var);
-  day_history.set(today);
+  day_history.set(Sickday{static_cast<int16_t>(today)});
 
   if (history_overflow && sim::debug) {
     std::cerr << "Variant and sickday overflow for person " << id
@@ -171,6 +171,7 @@ float recoveffect(AgentView contact, size_t thisday,  uint8_t spr_variant,
 
     if (contact.recovday() > 0) {
         const size_t recovday = static_cast<size_t>(contact.recovday());
+        // const size_t recovday = contact.recovday();
         size_t days_post_recov = thisday - recovday;
 
         if (days_post_recov >= 0) {
@@ -205,7 +206,7 @@ float vaxeffect(size_t thisday, AgentView person, const VaxSet& vaxset,
 
   // params is parallel to Vax::names (load_vax_data); vax 0 ("none") returned above
   const auto& params = vaxset.params[person.vax()];
-  const int16_t vaxday = person.vaxday();
+  const int16_t vaxday = static_cast<int16_t>(person.vaxday());
 
   // tables are indexed by trait ids; load_vax_data guarantees every row and column
   const float infectfactor = params.infectfactor[target_variant];

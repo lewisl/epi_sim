@@ -6,7 +6,8 @@ constexpr std::string_view GROUP = "traits";
 
 template <typename Hist>
 void check_scalar_history_overflow(Hist& history) {
-  for (int day = 1; day <= 17; ++day) history.set(static_cast<int16_t>(day));
+  using Value = typename decltype(history.arr)::value_type;  // int16_t or Traitday
+  for (int day = 1; day <= 17; ++day) history.set(Value{static_cast<int16_t>(day)});
 
   CHECK(history.count == 17);
   CHECK(history.stored_count() == 16);
@@ -417,9 +418,9 @@ void write_traits_artifact(const test_support::TestRunOptions& options) {
   artifact << "  VaxHist: " << vax_hist.show() << "\n";
 
   SickdayHist sickday_hist;
-  for (int day = 1; day <= 17; ++day) sickday_hist.set(static_cast<int16_t>(day));
+  for (int day = 1; day <= 17; ++day) sickday_hist.set(Sickday{static_cast<int16_t>(day)});
   artifact << "  SickdayHist overflow: " << sickday_hist.show() << "\n";
-  artifact << "  SickdayHist latest/stored: " << sickday_hist.latest() << "/"
+  artifact << "  SickdayHist latest/stored: " << sickday_hist.latest().v << "/"
            << sickday_hist.stored_count() << "\n";
 
   test_support::write_artifact_text(options, GROUP, "trait_summary.txt", artifact.str());

@@ -22,6 +22,8 @@
 #include <fmt/ostream.h> // to use ostream file handles and << >> operators
 #include <vector>
 #include <string>
+#include <span>
+#include <ranges>
 
 /*
 Note:  these are not what computer languages call type traits.  These are 
@@ -388,100 +390,52 @@ struct Ring {
 };
 
 //
-// Sickday
+// template for Traitday, with single member int16_t, no names array
 //
-struct Sickday {
+template <typename Tag>
+struct Traitday {
   int16_t v{};
 
-  constexpr Sickday() noexcept = default;
-  explicit constexpr Sickday(int16_t value) noexcept : v(value) {}
-  constexpr Sickday& operator=(int16_t value) noexcept { v = value; return *this; }
+  constexpr Traitday() noexcept = default;
+  explicit constexpr Traitday(int16_t value) noexcept : v(value) {}
+  constexpr Traitday& operator=(int16_t value) noexcept { v = value; return *this; }
 
   std::string show() const { return fmt::format("{}", v); }
-  constexpr operator int16_t() const noexcept { return v; }
-  constexpr bool operator==(const Sickday&) const noexcept = default;
-  constexpr auto operator<=>(const Sickday&) const noexcept = default;
+  
+  // conversion overloads
+  explicit constexpr operator int16_t() const noexcept { return v; }
+  explicit constexpr operator size_t()  const noexcept { return static_cast<size_t>(v); }
+
+  // comparison operator overloads
+  constexpr bool operator==(const Traitday&) const noexcept = default;
+  constexpr auto operator<=>(const Traitday&) const noexcept = default;
+  friend constexpr bool operator==(Traitday a, int b) noexcept { return a.v == b; }
+  friend constexpr std::strong_ordering operator<=>(Traitday a, int b) noexcept { return a.v <=> b; }
 };
 
-// 
-// Recovday
+/* use as:
+using Sickday = Traitday<struct SickdayTag>;  
+  
+std::vector<Sickday> sv;
+sv.push_back(Sickday{0});
+sv.emplace_back(0);   // also works: emplace_back can call an explicit constructor  
+*/
+  
 //
-struct Recovday {
-  int16_t v{};
-
-  constexpr Recovday() noexcept = default;
-  explicit constexpr Recovday(int16_t value) noexcept : v(value) {}
-  constexpr Recovday& operator=(int16_t value) noexcept { v = value; return *this; }
-
-  std::string show() const { return fmt::format("{}", v); }
-  constexpr operator int16_t() const noexcept { return v; }
-  constexpr bool operator==(const Recovday&) const noexcept = default;
-  constexpr auto operator<=>(const Recovday&) const noexcept = default;
-};
-
-// 
-// Deadday
+// Traitday template instances
 //
-struct Deadday {
-  int16_t v{};
+using Sickday = Traitday<struct SickdayTag>;  
 
-  constexpr Deadday() noexcept = default;
-  explicit constexpr Deadday(int16_t value) noexcept : v(value) {}
-  constexpr Deadday& operator=(int16_t value) noexcept { v = value; return *this; }
+using Recovday = Traitday<struct RecovdayTag>;
 
-  std::string show() const { return fmt::format("{}", v); }
-  constexpr operator int16_t() const noexcept { return v; }
-  constexpr bool operator==(const Deadday&) const noexcept = default;
-  constexpr auto operator<=>(const Deadday&) const noexcept = default;
-};
+using Deadday = Traitday<struct DeaddayTag>;
 
-//
-// Testday
-//
-struct Testday {
-  int16_t v{};
+using Testday = Traitday<struct TestdayTag>;
 
-  constexpr Testday() noexcept = default;
-  explicit constexpr Testday(int16_t value) noexcept : v(value) {}
-  constexpr Testday& operator=(int16_t value) noexcept { v = value; return *this; }
+using Quarday = Traitday<struct QuardayTag>;
 
-  std::string show() const { return fmt::format("{}", v); }
-  constexpr operator int16_t() const noexcept { return v; }
-  constexpr bool operator==(const Testday&) const noexcept = default;
-  constexpr auto operator<=>(const Testday&) const noexcept = default;
-};
+using Vaxday = Traitday<struct VaxdayTag>;
 
-//
-// Quarday
-//
-struct Quarday {
-  int16_t v{};
-
-  constexpr Quarday() noexcept = default;
-  explicit constexpr Quarday(int16_t value) noexcept : v(value) {}
-  constexpr Quarday& operator=(int16_t value) noexcept { v = value; return *this; }
-
-  std::string show() const { return fmt::format("{}", v); }
-  constexpr operator int16_t() const noexcept { return v; }
-  constexpr bool operator==(const Quarday&) const noexcept = default;
-  constexpr auto operator<=>(const Quarday&) const noexcept = default;
-};
-
-//
-// Vaxday
-//
-struct Vaxday {
-  int16_t v{};
-
-  constexpr Vaxday() noexcept = default;
-  explicit constexpr Vaxday(int16_t value) noexcept : v(value) {}
-  constexpr Vaxday& operator=(int16_t value) noexcept { v = value; return *this; }
-
-  std::string show() const { return fmt::format("{}", v); }
-  constexpr operator int16_t() const noexcept { return v; }
-  constexpr bool operator==(const Vaxday&) const noexcept = default;
-  constexpr auto operator<=>(const Vaxday&) const noexcept = default;
-};
 
 //
 // runtime building of trait classes
@@ -583,19 +537,24 @@ struct SDCase {
   constexpr bool operator==(const SDCase &) const = default;
 };
 
+
 //
-// VariantHist
+// template for Histday, 
+// members:
+//      array of simulation values of type T and  
+//      uint16_t count
 //
-struct VariantHist {
-  std::array<Variant, 16> arr{};
+template <typename Tag, typename T> // T is Trait type of values in Histarray
+struct Histarray {
+  std::array<T, 16> arr{};
   uint16_t count{};
 
-  void set(Variant variant) {
+  void set(T t) {
     if (count < arr.size()) {
-      arr[count] = variant;
+      arr[count] = t;
     } else {
       std::shift_left(arr.begin(), arr.end(), 1);
-      arr.back() = variant;
+      arr.back() = t;
     }
     ++count;
   }
@@ -604,96 +563,119 @@ struct VariantHist {
     return std::min<size_t>(count, arr.size());
   }
 
-  Variant latest() const {
-    if (count == 0) return Variant{};
+  T latest() const {
+    if (count == 0) return T{};
     return count >= arr.size() ? arr.back() : arr[zidx(count)];
   }
 
   std::string show() const {
-    const auto entry_count = stored_count();
-    if (entry_count == 0) return "";
-
-    std::vector<std::string_view> rendered;
-    rendered.reserve(entry_count);
-    for (size_t idx = 0; idx < entry_count; ++idx) {
-      rendered.push_back(arr[idx].show());
-    }
-    return fmt::format("{}", fmt::join(rendered, "|"));
-  }
-};
-
-//
-// VaxHist
-//
-struct VaxHist {
-  std::array<Vax, 16> arr{};
-  uint16_t count{};
-
-  void set(Vax vax) {
-    if (count < arr.size()) {
-      arr[count] = vax;
+    const auto n = stored_count();
+    if (n == 0) return "";
+    const auto stored = std::span{arr}.first(n);
+    if constexpr (requires(const T& t) { t.show(); }) {
+      return fmt::format("{}", fmt::join(
+          stored | std::views::transform([](const T& t) { return t.show(); }), "|"));
     } else {
-      std::shift_left(arr.begin(), arr.end(), 1);
-      arr.back() = vax;
+      return fmt::format("{}", fmt::join(stored, "|"));  // primitive T
     }
-    ++count;
-  }
-
-  size_t stored_count() const {
-    return std::min<size_t>(count, arr.size());
-  }
-
-  Vax latest() const {
-    if (count == 0) return Vax{};
-    return count >= arr.size() ? arr.back() : arr[zidx(count)];
-  }
-
-  std::string show() const {
-    const auto entry_count = stored_count();
-    if (entry_count == 0) return "";
-
-    std::vector<std::string_view> rendered;
-    rendered.reserve(entry_count);
-    for (size_t idx = 0; idx < entry_count; ++idx) {
-      rendered.push_back(arr[idx].show());
-    }
-    return fmt::format("{}", fmt::join(rendered, "|"));
   }
 };
 
 //
-// SickdayHist
+// template instances for Histarray
 //
-struct SickdayHist {
-  std::array<int16_t, 16> arr{};
-  uint16_t count{};
+using VariantHist = Histarray<struct VariantHistTag, Variant>;
 
-  void set(int16_t day) {
-    if (count < arr.size()) {
-      arr[count] = day;
-    } else {
-      std::shift_left(arr.begin(), arr.end(), 1);
-      arr.back() = day;
-    }
-    ++count;
-  }
+using VaxHist = Histarray<struct VaxHistTag, Vax>;
 
-  size_t stored_count() const {
-    return std::min<size_t>(count, arr.size());
-  }
+using SickdayHist = Histarray<struct SickdayHistTag, Sickday>;
 
-  int16_t latest() const {
-    if (count == 0) return 0;
-    return count >= arr.size() ? arr.back() : arr[zidx(count)];
-  }
 
-  std::string show() const {
-    const auto entry_count = stored_count();
-    if (entry_count == 0) return "";
-    std::vector<int16_t> rendered(arr.begin(), arr.begin() + entry_count);
-    return fmt::format("{}", fmt::join(rendered, "|"));
-  }
+/*
+cautions for other uses of Histarray template and follow-on changes:
+this way does seem a bit simpler.  it requires a change in disease_modeling for values tracked there (the static_cast) and it requires a change in the anonymous function in pop_serialize.cpp to use the trait type and the show method fot that type.  I can make the subsequent changes.   the use of the template assumes that the structure of the replaced structs are identical, but some of the other code has drifted a little.
+
+Yes, those are the two kinds of change, and each conversion needs the same pair. Some drift to check as you convert the remaining structs:
+
+- Element type of set(). Callers pass int or int16_t today. With T = Recovday and the others, each call needs an explicit wrap like Recovday{...}. make_well in disease_modeling.cpp is the likely one for RecovdayHist.
+- latest() when empty. The long-form structs return 0, and the template returns T{}. Those are the same for Traitday, since T{} has v == 0. But any caller that does arithmetic on latest() or stores it in an int will need .v.
+- render_history lambdas in pop_serialize.cpp, around lines 80, 95, 119 and 132: switch the parameter to the trait type and return .show().
+- Test helpers. The generic check_scalar_history_* in test_traits.cpp already handles both element types, so RecovdayHist, TestdayHist and VaxdayHist will pass through it unchanged.
+- Member drift. If any long-form struct gained an extra member or a different show() format, the template would silently drop it. Diff each one against Histarray before deleting it.
+
+
+❯ I think the fixed names grouping will be able to share with the runtime registry grouping--the difference will be an extra step to set the names table using a little loader function (that doesn't read anything).
+
+  Ran 1 shell command
+
+Merging the two groups works, but a runtime loader for the fixed names would break the named constants:
+
+inline const Status INFECTIOUS{"infectious"};   // traits.h:209
+
+These constants are built from their names during static initialization, before main starts. If Status::names only gets filled when a loader runs later, resolve_name finds nothing and silently returns value_or(0). INFECTIOUS, UNEXPOSED, MILD and the rest would all equal none, with no error. Tests that use these traits without running setup first would hit the same problem.
+
+Safer alternative: fill the table where it's declared, from the tag, instead of in a loader:
+
+template <typename Tag>
+struct NamedTrait {
+  uint8_t v{};
+  inline static std::vector<std::string> names = Tag::initial_names();  // {} for registry traits
+  ...
 };
+
+- Fixed-name traits get a full table during static initialization, as they do today. The rule that inline variables in one header initialize in order still holds.
+- Registry traits start with an empty table and get filled by the existing loaders.
+- The one cost is that names stops being const for the fixed traits. A Tag::fixed flag could make the registry loaders refuse to register names for those traits.
+
+Other differences to settle before merging:
+
+┌────────────────────────┬─────────────────────────────────────────────┬────────────────────────────────────────────┐
+│                        │          Fixed (Status and others)          │         Registry (Vax and others)          │
+├────────────────────────┼─────────────────────────────────────────────┼────────────────────────────────────────────┤
+│ Constructor taking a   │ implicit; an unknown name silently gives 0  │ explicit; an unknown name throws           │
+│ string                 │                                             │                                            │
+├────────────────────────┼─────────────────────────────────────────────┼────────────────────────────────────────────┤
+│ count member           │ static const, set from names                │ Vax keeps its own mutable count, which may │
+│                        │                                             │  not match names                           │
+├────────────────────────┼─────────────────────────────────────────────┼────────────────────────────────────────────┤
+│ Compile-time counts    │ Agegrp and Condition need them for          │ none                                       │
+│                        │ progression array sizes                     │                                            │
+└────────────────────────┴─────────────────────────────────────────────┴────────────────────────────────────────────┘
+
+The implicit string constructor is what makes inline const Status INFECTIOUS{"infectious"} work. A shared template that copies the registry's explicit + throw behaviour needs a different way to build those constants, such as by number or through a consteval lookup on the tag.
+
+Cogitated for 19s · done 10:28 PM
+
+❯ I think I can do it.   the other Trait structs don't "know" where their names vector values come from--it's exogenous to the struct itself--it's done by the constructor call that accepts a string.  the setup code can make those calls based on the enums, by moving the enums out of those structs.
+
+  Ran 1 shell command
+
+That plan works if the named constants are built from the enums, not from strings. Today they look up their names at static initialization:
+
+inline const Status INFECTIOUS{"infectious"};   // needs names already filled
+
+Once the names are filled later by setup, that lookup finds nothing and silently gives 0. Built from the enum instead, the constant no longer depends on the names table:
+
+enum class StatusId : uint8_t { none, unexposed, infectious, recovered, dead };
+inline constexpr Status INFECTIOUS{StatusId::infectious};   // constexpr constructor, no names check
+
+That needs one constructor taking the enum, constexpr and unchecked, separate from the integer and string constructors that do check.
+
+Points in your favour
+- All four fixed tables already use valid identifiers (age0_19, infectious, mild, booster). So magic_enum::enum_names<E>() can produce them exactly and in the same order.
+- magic_enum::enum_count<E>() is constexpr, so the compile-time counts for Agegrp and Condition can come from the enum.
+
+Risks
+- show(), the string constructor and the bounds-checked integer constructor only work after the names have been loaded. Every test group that uses these traits without running setup needs the loader call, most simply in a guard like the existing VariantNamesGuard.
+- Vaxstatus::count = names.size(), while Status::count = names.size() - 1. Whichever rule the template adopts, one of the two will change.
+- In Condition, index 0 is "error" and 1 is "uninfected", but design/data-structures.md says 0 is "uninfected". Either the table or the doc is wrong.
+
+Cooked for 18s · done 10:31 PM
+
+❯ risk 1 show()--yeah, there is no difference. show is only called during serialization, long after the names have been loaded, however the names got loaded.  same as before making the change to the templated approach.
+  risk 2:  Vaxstatus--the shift to using count rather than names.size() -1 was never made for this trait struct so it has to change to be consistent with the others
+  risk 3:  the doc is wrong.
+*/
 
 //
 // RecovdayHist

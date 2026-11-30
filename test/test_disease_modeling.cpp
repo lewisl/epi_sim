@@ -149,7 +149,7 @@ void test_history_overflow_keeps_latest_16() {
   CHECK_EQ(p.recovday_hist().count, uint16_t{17});
   CHECK_EQ(p.recovday_hist().stored_count(), size_t{16});
   CHECK_EQ(p.recovday_hist().show(), string("2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17"));
-  CHECK_EQ(p.sickday_hist().latest(), int16_t{17});
+  CHECK_EQ(p.sickday_hist().latest().v, int16_t{17});
   CHECK_EQ(p.variant_hist().count, uint16_t{17});
 }
 

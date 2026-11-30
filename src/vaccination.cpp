@@ -143,7 +143,7 @@ static void doshots(
             const size_t first_idx = spec_indices[idx(first_brand)];
             if (first_idx == absent) continue;
 
-            const int16_t prev_day = agent.vaxday();
+            const int16_t prev_day = static_cast<int16_t>(agent.vaxday());
             if ((today - prev_day) < delay2ndshot.at(idx(first_brand))) continue;
 
             size_t choice_idx = absent;
@@ -170,7 +170,7 @@ static void doshots(
 
             if (sidx == absent || doses_today[sidx] < 1) continue;
 
-            const int16_t prev_day = agent.vaxday();
+            const int16_t prev_day = static_cast<int16_t>(agent.vaxday());
             if ((today - prev_day) < delaybooster.at(idx(last_vax))) continue;
 
             if (!xo::bernoulli(specs[sidx].pctboost)) continue;

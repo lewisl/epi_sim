@@ -430,7 +430,7 @@ inline PopData make_popdata_fixture() {
   pop.variant[1] = Variant{1};
   pop.variant_hist[1].set(Variant{1});
   pop.sickday[1] = 2;
-  pop.sickday_hist[1].set(2);
+  pop.sickday_hist[1].set(Sickday{2});
   pop.recovday[1] = 9;
   pop.recovday_hist[1].set(9);
 
@@ -444,8 +444,8 @@ inline PopData make_popdata_fixture() {
   pop.variant_hist[2].set(Variant{1});
   pop.variant_hist[2].set(Variant{2});
   pop.sickday[2] = 11;
-  pop.sickday_hist[2].set(4);
-  pop.sickday_hist[2].set(11);
+  pop.sickday_hist[2].set(Sickday{4});
+  pop.sickday_hist[2].set(Sickday{11});
   pop.testday[2] = 12;
   pop.testday_hist[2].set(6);
   pop.testday_hist[2].set(12);

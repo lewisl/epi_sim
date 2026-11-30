@@ -63,7 +63,7 @@ RenderLines render_sickday_hist(AgentView person, bool multi_values) {
   const auto scalar_value = history.count == 0 ? std::string{"-"} : history.show();
   return render_history(
       history.arr, history.count, multi_values,
-      [](int16_t value) { return fmt::format("{}", value); },
+      [](Sickday value) { return value.show(); },
       scalar_value);
 }
 
