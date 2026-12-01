@@ -281,7 +281,7 @@ ProgressionSet load_progression_set(json jdata) {
         }
       }
     } else {
-      array<bool, Agegrp::count> seen_ages{};
+      array<bool, Agegrp::dim> seen_ages{};
       size_t breakday_count = 0;
       for (const auto& [age, body_age] : jsontree.items()) {
         breakday_count += body_age.size();

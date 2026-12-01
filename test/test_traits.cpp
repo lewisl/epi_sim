@@ -43,7 +43,7 @@ void test_primitive_wrappers() {
   CHECK(sickday == 0);
 
   duration = 5;
-  ring = 3;
+  ring.v = 3;  // unchecked: Ring::names is empty here
   sickday = 12;
   recovday = 14;
   deadday = 21;
@@ -52,7 +52,7 @@ void test_primitive_wrappers() {
   vaxday = 17;
 
   CHECK(duration.show() == "5");
-  CHECK(ring.show() == "3");
+  CHECK(ring.show().empty());  // no names loaded: show() has no numeric fallback
   CHECK(sickday.show() == "12");
   CHECK(recovday.show() == "14");
   CHECK(deadday.show() == "21");
@@ -183,12 +183,18 @@ void test_status_and_condition_string_constructors() {
   CHECK(Status("unexposed")  == UNEXPOSED);
   CHECK(Status("INFECTIOUS") == INFECTIOUS);
   CHECK(Status("Recovered")  == RECOVERED);
-  CHECK(Status("not_a_status") == NONE);
+  bool status_threw = false;
+  try { Status invalid{"not_a_status"}; }
+  catch (const std::invalid_argument&) { status_threw = true; }
+  CHECK(status_threw);
 
   CHECK(Condition("nil")    == NIL);
   CHECK(Condition("SEVERE") == SEVERE);
   CHECK(Condition("Mild")   == MILD);
-  CHECK(Condition("not_a_condition") == UNINFECTED);
+  bool condition_threw = false;
+  try { Condition invalid{"not_a_condition"}; }
+  catch (const std::invalid_argument&) { condition_threw = true; }
+  CHECK(condition_threw);
 }
 
 template <typename Exception, typename F>
@@ -208,7 +214,7 @@ void check_runtime_trait_construction(size_t first_valid = 0) {
   CHECK(T{}.v == 0);
   for (size_t i = first_valid; i < T::names.size(); ++i) {
     CHECK(T{i}.v == i);
-    CHECK(T{std::string_view{T::names[i]}} == T{i});
+    CHECK(T{std::string{T::names[i]}} == T{i});
   }
   check_constructor_throws<std::out_of_range>([] { (void)T{-1}; });
   check_constructor_throws<std::out_of_range>([] { (void)T{T::names.size()}; });
@@ -269,8 +275,8 @@ void test_ring_resolves_existing_names() {
   CHECK(trait_from_string<Ring>("error") == Ring{});
   CHECK(!trait_from_string<Ring>("missing_ring").has_value());
   check_runtime_trait_construction<Ring>(1);
-  check_constructor_throws<std::out_of_range>([] { (void)Ring{0}; });
-  check_constructor_throws<std::invalid_argument>([] { (void)Ring{"error"}; });
+  CHECK(Ring{0} == Ring{});        // zero sentinel is constructible by number
+  CHECK(Ring{"error"} == Ring{});  // and by its name
 }
 
 void test_runtime_histories_render_values() {

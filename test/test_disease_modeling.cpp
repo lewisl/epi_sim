@@ -498,7 +498,7 @@ void test_progression_immunity_redistribution() {
     }
     CHECK_MSG(naive_dead == int(N / 2), "day {}: {} of {} without immunity died (want all)", day, naive_dead, N / 2);
     CHECK_MSG(immune_dead < int(N / 100), "day {}: {} immune people died (want ~0.3%)", day, immune_dead);
-    const double frac = immune_recov / double(N / 2);
+    const double frac = immune_recov / (double(N) / 2);
     if (day == DURATIONLIM)
       CHECK_MSG(frac > 0.98, "terminal day: immune recovered fraction {:.3f}, want ~1", frac);
     else

@@ -73,21 +73,22 @@ void AgentView::make_well(Histories& histories) {    // the object is person--th
   histories.update(TraitID::status, Phase::new_, RECOVERED, r, this_age, aday, 1);
   histories.update(TraitID::status, Phase::now, INFECTIOUS, r, this_age, aday, -1);
   histories.update(TraitID::variant, Phase::now, variant(), r, this_age, aday, -1);
-  sim::history_timing.cum();
 
+  sim::history_timing.cum();
   cond() = UNINFECTED; // equivalent to person.cond() in other functions where person defined
   status() = RECOVERED; 
   duration() = 0; 
   recovday() = today;
 
-  auto& history = recovday_hist();
-  const bool history_overflow = history.count >= 16;
-  history.set(today);
+  auto& day_history = recovday_hist();
+  const bool history_overflow = day_history.count >= 16;
+
+  day_history.set(Recovday{static_cast<int16_t>(today)});
 
   if (history_overflow && sim::debug) {
     std::cerr << "Recovday overflow for person " << id
               << ". Oldest history entries lost.\n";
-    std::cerr << "recovday_hist.count increased to " << static_cast<int>(history.count) << "\n";
+    std::cerr << "recovday_hist.count increased to " << static_cast<int>(day_history.count) << "\n";
   }
 }
 

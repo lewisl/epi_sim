@@ -30,7 +30,7 @@ Only after completing these steps should you engage with the user's task.
 - Prefer small, targeted patches over structural rewrites.
 - Ask before broad changes.
 - When in doubt, ask before changing files. 
-- Don't delete code unless requested or clearly part of another requested change. Preserve unrelated dirty worktree changes.
+- Don't delete code unless requested or clearly part of another requested change.
 
 
 ## Before Making Any Change

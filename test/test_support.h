@@ -46,6 +46,7 @@ struct RuntimeNamesGuard {
   vector<string> ring_names = Ring::names;
   uint16_t ring_count = Ring::count;
   vector<string> sdcase_names = SDCase::names;
+  uint16_t sdcase_count = SDCase::count;
   ~RuntimeNamesGuard() {
     Variant::names = variant_names;
     Variant::count = variant_count;
@@ -77,6 +78,7 @@ inline void install_names(const vector<string>& variants, const vector<string>& 
   Ring::count = static_cast<uint16_t>(rings.size());
   SDCase::names = {"none"};
   SDCase::names.insert(SDCase::names.end(), sdcases.begin(), sdcases.end());
+  SDCase::count = static_cast<uint16_t>(sdcases.size());
 }
 
 // equal age split; with ring_count > 1 people are assigned round-robin to rings
@@ -432,7 +434,7 @@ inline PopData make_popdata_fixture() {
   pop.sickday[1] = 2;
   pop.sickday_hist[1].set(Sickday{2});
   pop.recovday[1] = 9;
-  pop.recovday_hist[1].set(9);
+  pop.recovday_hist[1].set(Recovday{9});
 
   pop.status[2] = INFECTIOUS;
   pop.cond[2] = MILD;
@@ -447,15 +449,15 @@ inline PopData make_popdata_fixture() {
   pop.sickday_hist[2].set(Sickday{4});
   pop.sickday_hist[2].set(Sickday{11});
   pop.testday[2] = 12;
-  pop.testday_hist[2].set(6);
-  pop.testday_hist[2].set(12);
+  pop.testday_hist[2].set(Testday{6});
+  pop.testday_hist[2].set(Testday{12});
   pop.vaxstatus[2] = Vaxstat::booster;
   pop.vax[2] = Vax{2};
   pop.vax_hist[2].set(Vax{1});
   pop.vax_hist[2].set(Vax{2});
   pop.vaxday[2] = 14;
-  pop.vaxday_hist[2].set(5);
-  pop.vaxday_hist[2].set(14);
+  pop.vaxday_hist[2].set(Vaxday{5});
+  pop.vaxday_hist[2].set(Vaxday{14});
 
   pop.status[3] = UNEXPOSED;
   pop.cond[3] = UNINFECTED;

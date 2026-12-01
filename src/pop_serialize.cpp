@@ -77,14 +77,14 @@ RenderLines render_recovday_hist(AgentView person, bool multi_values) {
   const auto scalar_value = history.count == 0 ? std::string{"-"} : history.show();
   return render_history(
       history.arr, history.count, multi_values,
-      [](int16_t value) { return fmt::format("{}", value); },
+      [](Recovday value) { return value.show(); },
       scalar_value);
 }
 
 RenderLines render_deadday(AgentView person, bool) { return {person.deadday().show()}; }
 
 RenderLines render_ring(AgentView person, bool) {
-  return {person.ring().show()};
+  return {std::string{person.ring().show()}}; 
 }
 
 RenderLines render_sdcase(AgentView person, bool) { return {bool_text(person.sdcase())}; }
@@ -94,7 +94,7 @@ RenderLines render_testday_hist(AgentView person, bool multi_values) {
   const auto scalar_value = history.count == 0 ? std::string{"-"} : history.show();
   return render_history(
       history.arr, history.count, multi_values,
-      [](int16_t value) { return fmt::format("{}", value); },
+      [](Testday value) { return value.show(); },
       scalar_value);
 }
 
@@ -131,7 +131,7 @@ RenderLines render_vaxday_hist(AgentView person, bool multi_values) {
   const auto scalar_value = history.count == 0 ? std::string{"-"} : history.show();
   return render_history(
       history.arr, history.count, multi_values,
-      [](int16_t value) { return fmt::format("{}", value); },
+      [](Vaxday value) { return value.show(); },
       scalar_value);
 }
 

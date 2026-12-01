@@ -85,7 +85,7 @@ void Histories::build_history_vectors(bool for_totals) {
           if (!for_totals) {     
             for (auto ring_i = 1; ring_i <= Ring::count; ++ring_i) { 
                 hm.ring = Ring::names[ring_i];
-                hm.ringnum = ring_i;
+                hm.ringnum = Ring{ring_i};
                 // selsim.ring = ring_i;
               // }
               for (auto age_i = 1; age_i < Agegrp::names.size(); ++age_i) {
@@ -106,7 +106,7 @@ void Histories::build_history_vectors(bool for_totals) {
           else {    // for_totals true
             // full total:  both rings and ages to be summed into one vector for trait-phase-trval
             hm.ring = "total";
-            hm.ringnum = RING_ALL;
+            hm.ringnum = Ring{};
             hm.age = "total";
             hm.agenum = Agegrp{HISTORY_AGE_TOTAL};
             hm.label = fmt::format("{}|{}|{}|{}|{}",
@@ -142,7 +142,7 @@ void Histories::build_history_vectors(bool for_totals) {
             hm.agenum = Agegrp{HISTORY_AGE_TOTAL};  
             for (auto ring_i = 1; ring_i <= Ring::count; ++ring_i) {
               hm.ring = Ring::names[ring_i];
-              hm.ringnum = ring_i;
+              hm.ringnum = Ring{ring_i};
               hm.label = fmt::format("{}|{}|{}|{}|{}", 
                 hm.trait, hm.phase, hm.traitval, hm.ring, hm.age);
               const size_t col_idx = history_vectors_.size();
@@ -151,7 +151,7 @@ void Histories::build_history_vectors(bool for_totals) {
             }
             // split total sum of rings for each age
             hm.ring = "total";
-            hm.ringnum = RING_ALL;
+            hm.ringnum = Ring{};
             for (auto age_i = 1; age_i <= Agegrp::count; ++age_i) {
               hm.age = Agegrp::names[age_i];
               hm.agenum = Agegrp{age_i};  

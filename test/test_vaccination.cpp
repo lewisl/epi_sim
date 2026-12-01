@@ -260,7 +260,7 @@ void test_booster_after_delay() {
   pop.vax[1] = Vax{1};
   pop.vaxday[1] = 1;
   pop.vax_hist[1].set(Vax{1});
-  pop.vaxday_hist[1].set(1);
+  pop.vaxday_hist[1].set(Vaxday{1});
   Histories h(30, pop);
   VaxSet vs = make_vaxset(2, 7, 10);
   VaxSchedSet ss = make_schedset({make_spec(1, 16)}, {5, 20});
@@ -402,7 +402,7 @@ void test_vax_history_overflow_retains_latest() {
   auto pop = make_pop(5);
   for (int day = 1; day <= 17; ++day) {
     pop.vax_hist[1].set(Vax{1});
-    pop.vaxday_hist[1].set(static_cast<int16_t>(day));
+    pop.vaxday_hist[1].set(Vaxday{static_cast<int16_t>(day)});
   }
   CHECK_EQ(pop.vax_hist[1].count, uint16_t{17});
   CHECK_EQ(pop.vaxday_hist[1].stored_count(), size_t{16});

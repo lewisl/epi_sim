@@ -25,7 +25,7 @@ uint8_t trait_lookup(std::string str) {
 /*
 array trait_table is map to names and count lookup for all Trait classes in PopData columns
 */
-inline constexpr std::array trait_table{
+constinit const std::array trait_table{
   TraitEntry{.id = TraitID::none},
   TraitEntry{.id = TraitID::status, .names = Status::names, .count = Status::count},
   TraitEntry{.id = TraitID::vax, .names = Vax::names, .count = Vax::count},
@@ -103,8 +103,8 @@ void validate_fixed_trait_names() {
       }
     }
   }
-  if (Agegrp::names.size() != Agegrp::count + 1 ||
-      Condition::names.size() != Condition::count + 1) {
+  if (Agegrp::names.size() != Agegrp::dim + 1 ||
+      Condition::names.size() != Condition::dim + 1) {
     throw std::logic_error("Fixed trait names do not match progression array dimensions");
   }
 }

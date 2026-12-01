@@ -27,7 +27,7 @@ static void record_vaccination(AgentView agent, Vax vax, int today) {
     agent.vax() = vax;
     agent.vaxday() = today;
     vax_history.set(vax);
-    vaxday_history.set(static_cast<int16_t>(today));
+    vaxday_history.set(Vaxday{static_cast<int16_t>(today)});
 
     if (history_overflow && sim::debug) {
         std::cerr << "Vaccine history overflow for person " << agent.id

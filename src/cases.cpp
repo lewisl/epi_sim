@@ -296,6 +296,9 @@ vector<SocialDistancing> load_sd_cases(const json& jdata, const SocialParams& so
 
     sdc.touchfactors = social.touchfactors;
     shifter(sdc.touchfactors, sdc.touch_delta[0], sdc.touch_delta[1]);
+
+    ++SDCase::count;
+  
   }
 
   SDCase::names = {"none"};

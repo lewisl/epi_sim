@@ -114,7 +114,7 @@ struct ProgressionFactors {  // for one variant
 };
 
 // inline const size_t PROGRESSION_CONDITION_COUNT = Condition::names.size() - 1;
-inline const size_t PROGRESSION_CONDITION_COUNT = Condition::count - 1;
+inline const size_t PROGRESSION_CONDITION_COUNT = Condition::dim - 1;
 inline constexpr size_t PROGRESSION_OUTCOME_COUNT = magic_enum::enum_count<Progressionmap>();
 inline constexpr size_t PROGRESSION_DAY_COUNT = static_cast<size_t>(DURATIONLIM) + 1;
 inline constexpr int16_t NO_PROGRESSION_ENTRY = -1;
@@ -125,7 +125,7 @@ using OutcomesByCurrentCondition =
 
 struct ProgressionTree {
   // Direct [zero-based age][duration] lookup into packed entries. Day 0 is unused.
-  array<array<int16_t, PROGRESSION_DAY_COUNT>, Agegrp::count> entry_index{};
+  array<array<int16_t, PROGRESSION_DAY_COUNT>, Agegrp::dim> entry_index{};
   vector<OutcomesByCurrentCondition> entries{};
 
   ProgressionTree() {

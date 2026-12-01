@@ -62,9 +62,7 @@ class PopData {
           }
       // clang-format on
 
-  // THE VECTORS
-  // vectors of pseudo enums as uint8_t or trait classes or
-  // vectors of vector for repeating count happening to a person
+  // THE VECTORS of trait classes
   vector<Status> status; // default unexposed = 1
   vector<Agegrp> agegrp;
   vector<Condition> cond;
